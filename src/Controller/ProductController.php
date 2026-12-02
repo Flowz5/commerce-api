@@ -29,7 +29,7 @@ final class ProductController extends AbstractController
     #[Route('', name: 'product_list', methods: ['GET'])]
     public function list(ProductRepository $repository): JsonResponse
     {
-        return $this->json(array_map($this->summarize(...), $repository->findAll()));
+        return $this->json($repository->findAll(), 200, [], ['groups' => 'product:list']);
     }
 
     // TP : écrire ici show(), create(), puis (facultatif) update() et delete().
@@ -37,7 +37,7 @@ final class ProductController extends AbstractController
     #[Route('/{id<\d+>}', name: 'show', methods: ['GET'])]
     public function show(Product $product): JsonResponse
     {
-        return $this->json($this->summarize($product));
+        return $this->json($product, 200, [], ['groups' => ['product:item', 'category:list']]);
     }
 
     #[Route('/{reference<P-\d{3}>}', name: 'product_show_reference', methods: ['GET'])]

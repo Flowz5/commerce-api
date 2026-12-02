@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use App\Repository\ProductRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
 class Product
@@ -11,32 +13,44 @@ class Product
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['product:list', 'product:item'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 10, unique: true)]
+    #[Groups(['product:item'])]
     private string $reference = '';
 
     #[ORM\Column(length: 100)]
+    #[Groups(['product:list', 'product:item'])]
     private string $name = '';
 
     #[ORM\Column]
+    #[Groups(['product:list', 'product:item'])]
+    #[SerializedName('price')]
     private float $unitPrice = 0.0;
 
     #[ORM\Column]
+    #[Groups(['product:item'])]
     private int $stock = 0;
 
     #[ORM\Column]
     private bool $active = true;
 
-    // Prix d'achat au fournisseur : donnée commerciale interne (absente du modèle Boutique, ajoutée pour l'API).
     #[ORM\Column(nullable: true)]
     private ?float $purchasePrice = null;
 
-    #[ORM\ManyToOne]
+    #[ORM\ManyToOne(inversedBy: 'products')]
+    #[Groups(['product:item'])]
     private ?Category $category = null;
 
     #[ORM\ManyToOne]
     private ?Supplier $supplier = null;
+
+    #[Groups(['product:list', 'product:item'])]
+    public function isAvailable(): bool
+    {
+        return $this->active && $this->stock > 0;
+    }
 
     public function getId(): ?int
     {

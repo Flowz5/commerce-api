@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\SupplierRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Ignore;
 
 #[ORM\Entity(repositoryClass: SupplierRepository::class)]
 class Supplier
@@ -22,6 +23,7 @@ class Supplier
     #[ORM\Column]
     private bool $isActive = true;
 
+    #[Ignore]
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $email = null;
 
